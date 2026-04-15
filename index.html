@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHOSTLY ARCHIVE | INVESTIGATION ARCHIVE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Metal+Mania&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blood: #660000;
+            --neon: #ff0000;
+            --bg: #050505;
+            --panel: rgba(10, 0, 0, 0.95);
+            --glitch-speed: 0.25s;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; animation-timing-function: linear; }
+
+        body {
+            background-color: var(--bg);
+            color: #888;
+            font-family: 'Special Elite', serif;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle, #1a0000 0%, #000 100%);
+        }
+
+        body.no-scroll { overflow: hidden; }
+
+        .crt-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%);
+            background-size: 100% 4px;
+            z-index: 9998;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* --- OPTIMIZED BIGSCREEN OVERLAY --- */
+        #video-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 99999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 30px #300000;
+        }
+
+        .overlay-content {
+            position: relative;
+            width: 90%;
+            max-width: 1400px;
+            height: 80vh;
+            background: #000;
+            border: 2px solid var(--blood);
+            box-shadow: 0 0 20px var(--blood);
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        #exit-btn {
+            position: absolute;
+            top: -40px; right: 0;
+            background: #000;
+            border: 1px solid var(--neon);
+            color: var(--neon);
+            font-family: 'Creepster', cursive;
+            padding: 5px 15px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: 0.3s;
+            z-index: 100000;
+        }
+
+        #exit-btn:hover { background: var(--neon); color: #000; box-shadow: 0 0 20px var(--neon); }
+        #bigscreen-player { width: 100%; height: 100%; border: none; }
+
+        .glitch-effect { animation: glitch var(--glitch-speed) ease-in-out; }
+
+        @keyframes glitch {
+            0% { transform: translate(0); opacity: 1; }
+            25% { transform: translate(-8px, 4px) skew(3deg); opacity: 0.8; }
+            50% { transform: translate(8px, -4px); opacity: 0.9; }
+            75% { transform: translate(-4px, 2px) skew(-3deg); opacity: 0.8; }
+            100% { transform: translate(0); opacity: 1; }
+        }
+
+        header {
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 3px double var(--blood);
+            background: #000;
+            box-shadow: 0 0 40px var(--blood);
+            position: relative;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Metal Mania', cursive;
+            font-size: clamp(2.5rem, 10vw, 5.5rem);
+            color: var(--neon);
+            text-shadow: 0 0 20px var(--blood);
+            letter-spacing: 15px;
+            animation: pulse 6s infinite;
+        }
+
+        @keyframes pulse { 0%, 100% { text-shadow: 0 0 10px var(--blood); } 50% { text-shadow: 0 0 30px var(--neon); } }
+
+        #featured-sector {
+            max-width: 1200px;
+            margin: 40px auto;
+            background: #000;
+            border: 2px solid var(--blood);
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            box-shadow: 0 0 50px rgba(102, 0, 0, 0.4);
+        }
+
+        @media (max-width: 900px) { #featured-sector { grid-template-columns: 1fr; } }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            background: #000;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .video-container img {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.6;
+            transition: 0.5s;
+        }
+
+        .play-button {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px; height: 70px;
+            background: rgba(102, 0, 0, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            border: 2px solid var(--neon);
+        }
+
+        .play-button::after {
+            content: '';
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            border-left: 25px solid var(--neon);
+            margin-left: 5px;
+        }
+
+        .ghost-intel { padding: 30px; border-left: 1px solid var(--blood); }
+        .ghost-intel h2 { font-family: 'Creepster'; color: var(--neon); font-size: 2.5rem; margin-bottom: 10px; }
+        .intel-tag { color: #fff; background: var(--blood); padding: 5px 10px; font-size: 0.7rem; margin-bottom: 15px; display: inline-block; }
+        
+        nav { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; margin-top: 20px; }
+        .nav-btn {
+            background: transparent; border: 1px solid var(--blood); color: var(--blood);
+            padding: 10px 20px; cursor: pointer; font-family: 'Special Elite'; transition: 0.3s;
+        }
+        .nav-btn.active, .nav-btn:hover { background: var(--blood); color: #fff; box-shadow: 0 0 15px var(--neon); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid #1a0000;
+            transition: 0.4s;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .card.visible { opacity: 1; transform: translateY(0); }
+
+        .card-meta { padding: 20px; }
+        .card-meta h3 { font-family: 'Creepster'; color: #eee; font-size: 1.4rem; margin-bottom: 10px; height: 3.2rem; overflow: hidden; }
+        .ghost-type-tag { color: var(--neon); font-size: 0.7rem; text-transform: uppercase; border: 1px solid var(--neon); padding: 2px 6px; }
+
+        #abyss-loader { text-align: center; padding: 50px; color: var(--neon); font-family: 'Creepster'; font-size: 1.5rem; }
+        .spinner { width: 50px; height: 50px; border: 3px solid var(--blood); border-top-color: var(--neon); border-radius: 50%; animation: spin 0.8s infinite linear; margin: 0 auto 15px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="crt-layer"></div>
+
+<div id="video-overlay">
+    <div class="overlay-content" id="overlay-container">
+        <button id="exit-btn">EXIT [ESC]</button>
+        <div id="player-mount" style="width:100%; height:100%;"></div>
+    </div>
+</div>
+
+<header>
+    <div class="logo">GHOSTLY ARCHIVE</div>
+    <div style="color:var(--blood); font-size:0.7rem; margin-top:10px;">New Evidence Updates In <span id="timer">03:00:00</span></div>
+</header>
+
+<div class="container">
+    <section id="featured-sector">
+        <div class="video-container" id="daily-video-slot"></div>
+        <div class="ghost-intel" id="daily-intel">
+            <span class="intel-tag">GHOST OF THE DAY</span>
+            <h2 id="intel-name">Featured Case</h2>
+            <div id="intel-desc">Reviewing the latest captured footage.</div>
+            <div id="intel-behavior"></div>
+            <span class="danger-lvl" id="intel-danger"></span>
+        </div>
+    </section>
+
+    <nav>
+        <button class="nav-btn active" data-q="ghost hunting">Extreme</button>
+        <button class="nav-btn" data-q="arab ghost jinn">Jinn Encounters</button>
+        <button class="nav-btn" data-q="abandoned asylum ghost">Abandoned</button>
+        <button class="nav-btn" data-q="possession real demon">Possession</button>
+        <button class="nav-btn" data-q="poltergeist activity">Poltergeist</button>
+    </nav>
+
+    <div class="grid" id="main-grid"></div>
+    <div id="abyss-loader">
+        <div class="spinner"></div>
+        EXTRACTING...
+    </div>
+</div>
+
+<script>
+    const API_BASE = "https://api.dailymotion.com/videos";
+    const MAX_DOM_NODES = 100;
+    let currentPage = 1, currentQuery = "ghost hunting", isLoading = false;
+
+    const overlay = document.getElementById('video-overlay');
+    const container = document.getElementById('overlay-container');
+    const playerMount = document.getElementById('player-mount');
+    const crt = document.querySelector('.crt-layer');
+
+    function openBigscreen(videoId) {
+        document.body.classList.add('no-scroll');
+        crt.style.display = "none";
+        overlay.style.display = 'flex';
+        
+        if (window.innerWidth >= 768) {
+            container.classList.add('glitch-effect');
+        }
+
+        playerMount.innerHTML = `
+            <iframe 
+                id="bigscreen-player" 
+                src="https://www.dailymotion.com/embed/video/${videoId}?autoplay=1" 
+                loading="lazy" 
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowfullscreen>
+            </iframe>`;
+        
+        setTimeout(() => container.classList.remove('glitch-effect'), 300);
+    }
+
+    function closeBigscreen() {
+        if (window.innerWidth >= 768) container.classList.add('glitch-effect');
+        setTimeout(() => {
+            overlay.style.display = 'none';
+            playerMount.innerHTML = '';
+            document.body.classList.remove('no-scroll');
+            crt.style.display = "block";
+            container.classList.remove('glitch-effect');
+        }, 250);
+    }
+
+    document.getElementById('exit-btn').onclick = closeBigscreen;
+    window.addEventListener('keydown', (e) => { if(e.key === "Escape") closeBigscreen(); });
+
+    async function fetchVideos(query, page = 1) {
+        if (isLoading) return;
+        isLoading = true;
+        document.getElementById('abyss-loader').style.display = 'block';
+
+        try {
+            const res = await fetch(`${API_BASE}?fields=id,title,description,created_time&search=${query}&limit=20&page=${page}&family_filter=false`);
+            const data = await res.json();
+            if (data.list) {
+                renderGrid(data.list);
+                if (page === 1) updateGhostOfTheDay(data.list[0]);
+                manageDOM();
+            }
+        } catch (e) { console.error("Void Error", e); }
+        finally {
+            isLoading = false;
+            document.getElementById('abyss-loader').style.display = 'none';
+        }
+    }
+
+    function createVideoFacade(videoId) {
+        const div = document.createElement('div');
+        div.className = 'video-container';
+        div.innerHTML = `<img src="https://www.dailymotion.com/thumbnail/video/${videoId}" loading="lazy"><div class="play-button"></div>`;
+        div.onclick = () => openBigscreen(videoId);
+        return div;
+    }
+
+    function renderGrid(videos) {
+        const grid = document.getElementById('main-grid');
+        videos.forEach(v => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.appendChild(createVideoFacade(v.id));
+            const meta = document.createElement('div');
+            meta.className = 'card-meta';
+            meta.innerHTML = `<span class="ghost-type-tag">ARCHIVE LOG</span><h3>${v.title}</h3>`;
+            card.appendChild(meta);
+            grid.appendChild(card);
+            setTimeout(() => card.classList.add('visible'), 50);
+        });
+    }
+
+    function manageDOM() {
+        const cards = document.getElementsByClassName('card');
+        if (cards.length > MAX_DOM_NODES) {
+            for (let i = 0; i < 20; i++) if (cards[0]) cards[0].remove();
+        }
+    }
+
+    function updateGhostOfTheDay(video) {
+        if (!video) return;
+        const slot = document.getElementById('daily-video-slot');
+        slot.innerHTML = '';
+        slot.appendChild(createVideoFacade(video.id));
+        // Note: The headers remain fixed as per your instruction, the content pulls from the latest hit.
+    }
+
+    window.addEventListener('scroll', () => {
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 1000 && !isLoading) {
+            currentPage++; fetchVideos(currentQuery, currentPage);
+        }
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.onclick = (e) => {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            currentQuery = e.target.getAttribute('data-q');
+            currentPage = 1;
+            document.getElementById('main-grid').innerHTML = '';
+            fetchVideos(currentQuery);
+        };
+    });
+
+    let seconds = 10800;
+    setInterval(() => {
+        seconds--;
+        if (seconds <= 0) location.reload();
+        let h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+        document.getElementById('timer').innerText = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }, 1000);
+
+    fetchVideos(currentQuery);
+</script>
+
+</body>
+</html>
